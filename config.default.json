@@ -32,6 +32,8 @@
     "dispositivo_mic": null
   },
   "pegado": {
-    "restaurar_portapapeles": true
+    "restaurar_portapapeles": true,
+    "metodo": "auto",
+    "escribir_en": ["wic"]
   }
 }

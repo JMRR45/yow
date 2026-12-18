@@ -11,3 +11,8 @@ diccionario.json
 portable
 
 assets/vista_previa.png
+
+# por si alguien instala YOW encima del proyecto
+/YOW.exe
+/_internal/
+/unins000.*

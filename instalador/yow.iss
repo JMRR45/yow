@@ -63,6 +63,8 @@ es.DownloadFailed=No se pudo descargar el modelo ahora. YOW lo descargara la pri
 en.DownloadFailed=The model could not be downloaded now. YOW will download it the first time you open it.
 es.DeleteData=¿Borrar tambien tu configuracion, diccionario, historial y modelos descargados (%LOCALAPPDATA%\YOW)?
 en.DeleteData=Also delete your settings, dictionary, history and downloaded models (%LOCALAPPDATA%\YOW)?
+es.BadDir=Esa carpeta ya tiene otros archivos.%n%nPara no tocar nada tuyo, elige una carpeta vacía o nueva (por ejemplo, la que propone el instalador).
+en.BadDir=That folder already contains other files.%n%nTo avoid touching anything of yours, choose an empty or new folder (for example, the one the installer suggests).
 es.Launch=Abrir YOW
 en.Launch=Launch YOW
 
@@ -72,18 +74,18 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Name: "importwispr"; Description: "{cm:ImportWispr}"; Check: WisprInstalado
 
 [InstallDelete]
-; restos de la versión 1.0 (basada en scripts de Python)
-Type: filesandordirs; Name: "{app}\.venv"
-Type: filesandordirs; Name: "{app}\instalador"
-Type: filesandordirs; Name: "{app}\__pycache__"
-Type: files; Name: "{app}\yow.py"
-Type: files; Name: "{app}\rutas.py"
-Type: files; Name: "{app}\importar_wispr.py"
-Type: files; Name: "{app}\requirements.txt"
-Type: files; Name: "{app}\config.default.json"
-Type: files; Name: "{app}\diccionario.ejemplo.json"
+; restos de la versión 1.0 (basada en scripts de Python), SOLO si la carpeta es una instalación de YOW 1.0
+Type: filesandordirs; Name: "{app}\.venv"; Check: EsYOW10
+Type: filesandordirs; Name: "{app}\instalador"; Check: EsYOW10
+Type: filesandordirs; Name: "{app}\__pycache__"; Check: EsYOW10
+Type: files; Name: "{app}\yow.py"; Check: EsYOW10
+Type: files; Name: "{app}\rutas.py"; Check: EsYOW10
+Type: files; Name: "{app}\importar_wispr.py"; Check: EsYOW10
+Type: files; Name: "{app}\requirements.txt"; Check: EsYOW10
+Type: files; Name: "{app}\config.default.json"; Check: EsYOW10
+Type: files; Name: "{app}\diccionario.ejemplo.json"; Check: EsYOW10
 ; versión anterior de la app compilada
-Type: filesandordirs; Name: "{app}\_internal"
+Type: filesandordirs; Name: "{app}\_internal"; Check: EsInstalacionYOW
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "portable,datos\*,config.json,diccionario.json"
@@ -105,6 +107,56 @@ Filename: "{sys}\taskkill.exe"; Parameters: "/F /IM YOW.exe"; Flags: runhidden; 
 var
   DownloadPage: TDownloadWizardPage;
   ModeloDescargado: Boolean;
+
+function EsRepositorio(const Dir: String): Boolean;
+begin
+  Result := DirExists(AddBackslash(Dir) + '.git');
+end;
+
+{ ¿La carpeta es una instalación previa de YOW (y no un proyecto)? }
+function EsInstalacionYOWEn(const Dir: String): Boolean;
+var
+  D: String;
+begin
+  D := AddBackslash(Dir);
+  Result := FileExists(D + 'unins000.dat') and
+            (FileExists(D + 'YOW.exe') or FileExists(D + 'instalador\configurar.ps1')) and
+            (not EsRepositorio(Dir));
+end;
+
+function EsInstalacionYOW: Boolean;
+begin
+  Result := EsInstalacionYOWEn(ExpandConstant('{app}'));
+end;
+
+function EsYOW10: Boolean;
+begin
+  Result := EsInstalacionYOW and FileExists(ExpandConstant('{app}\instalador\configurar.ps1'));
+end;
+
+function CarpetaVacia(const Dir: String): Boolean;
+var
+  F: TFindRec;
+begin
+  Result := True;
+  if FindFirst(AddBackslash(Dir) + '*', F) then
+  try
+    repeat
+      if (F.Name <> '.') and (F.Name <> '..') then
+      begin
+        Result := False;
+        Exit;
+      end;
+    until not FindNext(F);
+  finally
+    FindClose(F);
+  end;
+end;
+
+function CarpetaAceptable(const Dir: String): Boolean;
+begin
+  Result := (not DirExists(Dir)) or CarpetaVacia(Dir) or EsInstalacionYOWEn(Dir);
+end;
 
 function WisprInstalado: Boolean;
 begin
@@ -135,6 +187,18 @@ end;
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), '', nil);
+  { si una versión anterior se instaló en una carpeta que no sirve (p. ej. un proyecto), proponemos la normal }
+  if not CarpetaAceptable(WizardForm.DirEdit.Text) then
+    WizardForm.DirEdit.Text := ExpandConstant('{localappdata}\Programs\YOW');
+end;
+
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  { también protege las instalaciones silenciosas con /DIR= }
+  if CarpetaAceptable(ExpandConstant('{app}')) then
+    Result := ''
+  else
+    Result := CustomMessage('BadDir');
 end;
 
 procedure AgregarArchivos;
@@ -161,6 +225,12 @@ end;
 function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
+  if (CurPageID = wpSelectDir) and (not CarpetaAceptable(WizardDirValue)) then
+  begin
+    SuppressibleMsgBox(CustomMessage('BadDir'), mbError, MB_OK, IDOK);
+    Result := False;
+    Exit;
+  end;
   if (CurPageID = wpReady) and (not ModeloYaEsta) then
   begin
     AgregarArchivos;

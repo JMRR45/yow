@@ -27,7 +27,7 @@ datos += collect_data_files("faster_whisper")   # modelo VAD (silero) en assets/
 datos += collect_data_files("onnxruntime")
 datos += collect_data_files("sv_ttk")           # tema Sun Valley (archivos .tcl e imágenes)
 
-ocultos = ["pystray._win32", "keyboard._winkeyboard", "importar_wispr", "ajustes", "PIL._tkinter_finder",
+ocultos = ["pystray._win32", "keyboard._winkeyboard", "importar_wispr", "ajustes", "insertar", "PIL._tkinter_finder",
            "PIL.ImageTk", "darkdetect", "sv_ttk"]
 ocultos += collect_submodules("faster_whisper")
 

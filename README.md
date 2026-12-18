@@ -19,6 +19,7 @@ Mantén **`Ctrl + Win`**, habla y suelta: YOW transcribe tu voz con [Whisper](ht
 - **Whisper `large-v3-turbo` en GPU NVIDIA** (~2 s para 9 s de audio en una GTX 1650), o un modelo más pequeño en CPU si no tienes GPU.
 - **Limpieza automática:** quita muletillas ("eh", "mmm") y palabras repetidas, y entiende comandos de voz como "punto y aparte" o "nueva línea".
 - **Diccionario y snippets:** escribe bien tus nombres propios y expande atajos ("mi firma" → tu firma completa).
+- **Funciona en cualquier programa:** pega con `Ctrl+V` y, en juegos y ventanas a pantalla completa (que no aceptan pegar), escribe el texto tecla por tecla, con tildes y ñ.
 - **Pegar la última transcripción** con `Shift+Alt+Z`, e **historial local** en SQLite.
 - **Barra flotante** con el nivel del micrófono, sonidos, icono en la bandeja e inicio con Windows.
 - **Importa tu diccionario de Wispr Flow** si lo tienes instalado.
@@ -41,7 +42,7 @@ Haz **clic en el icono de YOW en la bandeja** (o vuelve a abrir YOW desde el men
 
 | Pestaña | Qué puedes cambiar |
 |---|---|
-| **General** | Atajos (pulsa *Cambiar* y presiona la combinación), micrófono, sonidos, inicio con Windows |
+| **General** | Atajos (pulsa *Cambiar* y presiona la combinación), micrófono, sonidos, inicio con Windows y cómo se inserta el texto (pegar o teclear) |
 | **Dictado** | Idioma, GPU o CPU, modelo de Whisper, precisión, filtro de silencios y formato del texto |
 | **Diccionario** | Vocabulario y snippets; importar desde Wispr Flow |
 | **Historial** | Buscar y copiar todo lo que has dictado |
@@ -83,6 +84,7 @@ powershell -ExecutionPolicy Bypass -File instalador\compilar.ps1   # → dist\YO
 | Archivo | Para qué |
 |---|---|
 | `yow.py` | La app: atajos, grabación, Whisper, formato, LLM, pegado, barra y bandeja |
+| `insertar.py` | Escribir tecla por tecla (juegos) y elegir entre pegar o teclear |
 | `ajustes.py` | Ventana de ajustes (tkinter + tema Sun Valley) |
 | `rutas.py` | Modo portable (junto al programa) o instalado (`%LOCALAPPDATA%\YOW`) |
 | `importar_wispr.py` | Importa el diccionario de Wispr Flow (solo lectura) |
@@ -93,7 +95,8 @@ powershell -ExecutionPolicy Bypass -File instalador\compilar.ps1   # → dist\YO
 ## Limitaciones
 
 - Al restaurar el portapapeles solo se conserva texto: si tenías copiada una imagen, se pierde.
-- Las apps que corren como administrador no reciben el pegado, salvo que YOW también corra como administrador.
+- Las apps y juegos que corren como administrador no reciben el texto, salvo que YOW también corra como administrador.
+- En juegos, Whisper comparte la GPU con el juego: la transcripción puede tardar algo más.
 - Solo Windows.
 
 ## Licencia

@@ -136,7 +136,8 @@ class VentanaAjustes:
         self._tema(root)
 
         s = max(1.0, win.winfo_fpixels("1i") / 96)
-        w, h = int(820 * s), int(720 * s)
+        w, h = int(820 * s), int(800 * s)
+        h = min(h, win.winfo_screenheight() - int(90 * s))  # que quepa en pantallas con escala alta
         win.geometry(f"{w}x{h}+{(win.winfo_screenwidth() - w) // 2}+{(win.winfo_screenheight() - h) // 2}")
         win.minsize(int(700 * s), int(560 * s))
         win.protocol("WM_DELETE_WINDOW", self.cerrar)
@@ -264,6 +265,25 @@ class VentanaAjustes:
         self.v_portapapeles = tk.BooleanVar(value=self.cfg["pegado"].get("restaurar_portapapeles", True))
         ttk.Checkbutton(f, text="Restaurar el portapapeles después de pegar", variable=self.v_portapapeles).grid(
             row=fila, column=0, columnspan=3, sticky="w", pady=(6, 0))
+        fila += 1
+
+        self._seccion(f, "Cómo se inserta el texto", fila)
+        fila += 1
+        self.v_metodo = tk.StringVar(value=self.cfg["pegado"].get("metodo", "auto"))
+        mf = ttk.Frame(f)
+        mf.grid(row=fila, column=0, columnspan=3, sticky="w")
+        for texto, valor in [("Automático", "auto"), ("Siempre pegar", "pegar"), ("Siempre teclear", "escribir")]:
+            ttk.Radiobutton(mf, text=texto, value=valor, variable=self.v_metodo).pack(side="left", padx=(0, 18))
+        fila += 1
+        self._ayuda(f, "Automático: pega con Ctrl+V, y teclea letra por letra en juegos, ventanas a pantalla "
+                       "completa y los programas de abajo (que no aceptan pegar).", fila, col=0)
+        fila += 1
+        ttk.Label(f, text="Teclear siempre en").grid(row=fila, column=0, sticky="w", padx=(0, 16))
+        self.v_escribir_en = tk.StringVar(value=", ".join(self.cfg["pegado"].get("escribir_en", [])))
+        ttk.Entry(f, textvariable=self.v_escribir_en, width=46).grid(row=fila, column=1, columnspan=2, sticky="w")
+        fila += 1
+        self._ayuda(f, "Nombres de programa separados por comas, como aparecen en la columna App del "
+                       "Historial (por ejemplo: wic, discord).", fila)
 
     def _listar_mics(self):
         mics = [("Predeterminado de Windows", None)]
@@ -609,6 +629,9 @@ class VentanaAjustes:
         cfg["audio"].update(sonidos=self.v_sonidos.get(), dispositivo_mic=_valor(self.mics, self.v_mic.get()),
                             duracion_minima_s=round(float(self.v_min.get()), 2))
         cfg["pegado"]["restaurar_portapapeles"] = self.v_portapapeles.get()
+        cfg["pegado"]["metodo"] = self.v_metodo.get()
+        cfg["pegado"]["escribir_en"] = [a.strip().lower().removesuffix(".exe")
+                                        for a in self.v_escribir_en.get().split(",") if a.strip()]
         cfg["whisper"].update(idioma=_valor(IDIOMAS, self.v_idioma.get()), dispositivo=_valor(DISPOSITIVOS, self.v_disp.get()),
                               modelo=_valor(MODELOS_GPU, self.v_mod_gpu.get()),
                               modelo_cpu=_valor(MODELOS_CPU, self.v_mod_cpu.get()),

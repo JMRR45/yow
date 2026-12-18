@@ -29,7 +29,7 @@ import numpy as np
 from rutas import (CONFIG_DEFECTO, CONFIG_PATH, CUDA_DIR, DB_PATH, DICC_PATH, ICONO_PNG, LOG_PATH, MODELOS, RAIZ,
                    preparar)
 
-VERSION = "1.2.1"
+VERSION = "1.3.0"
 preparar()
 
 _handlers = [logging.FileHandler(LOG_PATH, encoding="utf-8")]
@@ -408,6 +408,19 @@ def pegar(texto: str, cfg: dict):
             pass
 
 
+def insertar_texto(texto: str, app: str, cfg: dict) -> str:
+    """Pega con Ctrl+V o, en juegos / pantalla completa / programas elegidos, escribe tecla por tecla."""
+    from insertar import escribir, metodo_para
+
+    metodo = metodo_para(app, cfg)
+    if metodo == "escribir":
+        esperar_modificadores_sueltos()
+        escribir(texto)
+    else:
+        pegar(texto, cfg)
+    return metodo
+
+
 def copiar_seleccion() -> str:
     import keyboard
     import pyperclip
@@ -582,7 +595,8 @@ class AppYOW:
             if self._combo_activo(self.k_ultimo, t) and not modo:
                 ultimo = self.hist.ultimo()
                 if ultimo:
-                    threading.Thread(target=pegar, args=(ultimo, self.cfg), daemon=True).start()
+                    threading.Thread(target=insertar_texto, args=(ultimo, app_en_primer_plano(), self.cfg),
+                                     daemon=True).start()
                 return
             # se añadió una tecla extra mientras se dicta → cambio de modo
             if modo == "dictando" and self._combo_activo(self.k_libre, t):
@@ -656,7 +670,9 @@ class AppYOW:
                     self.estado.modo = "reposo"
 
     def _procesar(self, modo, audio, dur, app, t_fin):
-        if not len(audio) or float(np.sqrt(np.mean(audio ** 2))) < 0.002:
+        rms = float(np.sqrt(np.mean(audio ** 2))) if len(audio) else 0.0
+        if rms < 0.001:  # silencio real (micrófono silenciado o sin señal); lo demás lo decide el VAD
+            log.info("[%s] sin audio: %.1fs grabados, nivel %.5f", app, dur, rms)
             self.avisar("No se detectó audio — revisa el micrófono")
             return
         vocab = self.vocabulario()
@@ -680,9 +696,9 @@ class AppYOW:
         final, _ = aplicar_diccionario(final, self.dicc)
         if self.cfg.get("formato", {}).get("espacio_final", True) and modo != "comando" and not final.endswith("\n"):
             final += " "
-        pegar(final, self.cfg)
+        metodo = insertar_texto(final, app, self.cfg)
         lat = (time.time() - t_fin) * 1000
-        log.info("[%s] final (%.0f ms): %s", app, lat, final)
+        log.info("[%s] final (%.0f ms, %s): %s", app, lat, metodo, final)
         self.hist.guardar(app=app, modo=modo, idioma=idioma, crudo=crudo, final=final.strip(), duracion=dur, latencia=lat)
 
     # — arranque —
