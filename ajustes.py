@@ -32,11 +32,9 @@ MODELOS_GPU = [("large-v3-turbo · recomendado", "large-v3-turbo"), ("large-v3 �
                ("medium", "medium"), ("small · rápido", "small")]
 MODELOS_CPU = [("small · recomendado", "small"), ("base · más rápido", "base"), ("tiny · el más rápido", "tiny"),
                ("medium · más preciso, lento", "medium")]
-ESTILOS = [("Natural", "natural"), ("Formal", "formal"), ("Casual", "casual")]
 ATAJOS = [
     ("mantener_para_dictar", "Mantener para dictar", "Mantén pulsado, habla y suelta."),
     ("manos_libres", "Manos libres", "Debe incluir el atajo de dictar. Se detiene con el atajo de dictar."),
-    ("modo_comando", "Modo comando", "Debe incluir el atajo de dictar. Reescribe el texto seleccionado (IA local)."),
     ("pegar_ultimo", "Pegar último texto", "Vuelve a pegar la última transcripción."),
     ("cancelar", "Cancelar", "Descarta lo que estás dictando."),
 ]
@@ -154,7 +152,6 @@ class VentanaAjustes:
             ("general", "General", self._tab_general),
             ("dictado", "Dictado", self._tab_dictado),
             ("diccionario", "Diccionario", self._tab_diccionario),
-            ("ia", "IA local", self._tab_ia),
             ("historial", "Historial", self._tab_historial),
             ("acerca", "Acerca de", self._tab_acerca),
         ]:
@@ -486,69 +483,6 @@ class VentanaAjustes:
         messagebox.showinfo("YOW", f"Importadas {nuevas} entradas nuevas de Wispr Flow.\nPulsa Guardar para conservarlas.",
                             parent=self.win)
 
-    # ─────────── IA local ───────────
-    def _tab_ia(self, f):
-        f.columnconfigure(1, weight=1)
-        ll = self.cfg["llm"]
-        self.v_llm = tk.BooleanVar(value=ll.get("activo", False))
-        ttk.Checkbutton(f, text="Usar un modelo de IA local para pulir el texto", variable=self.v_llm,
-                        style="Switch.TCheckbutton", command=self._ia_habilitar).grid(row=0, column=0, columnspan=3,
-                                                                                      sticky="w")
-        self._ayuda(f, 'Entiende autocorrecciones ("a las 3, no, a las 4" → "a las 4"), arma listas y activa el '
-                       "modo comando. Funciona con Ollama o LM Studio en tu PC: nada sale de tu máquina.", 1, col=0)
-        self.campos_ia = []
-        ttk.Label(f, text="Servidor").grid(row=2, column=0, sticky="w", padx=(0, 16), pady=4)
-        self.v_url = tk.StringVar(value=ll.get("url", "http://localhost:11434/v1"))
-        e1 = ttk.Entry(f, textvariable=self.v_url, width=44)
-        e1.grid(row=2, column=1, sticky="w", pady=4)
-        ttk.Label(f, text="Modelo").grid(row=3, column=0, sticky="w", padx=(0, 16), pady=4)
-        self.v_llm_modelo = tk.StringVar(value=ll.get("modelo", "qwen2.5:7b-instruct"))
-        e2 = ttk.Entry(f, textvariable=self.v_llm_modelo, width=44)
-        e2.grid(row=3, column=1, sticky="w", pady=4)
-        ttk.Label(f, text="Estilo").grid(row=4, column=0, sticky="w", padx=(0, 16), pady=4)
-        self.v_estilo = tk.StringVar(value=_etiqueta(ESTILOS, ll.get("estilo", "natural")))
-        e3 = ttk.Combobox(f, textvariable=self.v_estilo, values=[e for e, _ in ESTILOS], state="readonly", width=20)
-        e3.grid(row=4, column=1, sticky="w", pady=4)
-        pf = ttk.Frame(f)
-        pf.grid(row=5, column=1, sticky="w", pady=(10, 0))
-        b = ttk.Button(pf, text="Probar conexión", command=self._ia_probar)
-        b.pack(side="left")
-        self.lbl_ia = ttk.Label(pf, text="")
-        self.lbl_ia.pack(side="left", padx=10)
-        self.campos_ia = [e1, e2, e3, b]
-
-        self._seccion(f, "¿No tienes un servidor de IA?", 6)
-        guia = ttk.Frame(f)
-        guia.grid(row=7, column=0, columnspan=3, sticky="w")
-        ttk.Label(guia, text="1. Instala Ollama:  winget install Ollama.Ollama\n"
-                             "2. Descarga un modelo:  ollama pull qwen2.5:7b-instruct\n"
-                             "3. Activa el interruptor de arriba y pulsa Probar conexión.\n\n"
-                             "Con 4 GB de VRAM, un modelo de 3B–7B cuantizado convive bien con Whisper.",
-                  justify="left", font=("Consolas", 10)).pack(anchor="w")
-        ttk.Button(guia, text="Abrir ollama.com", command=lambda: webbrowser.open("https://ollama.com")).pack(
-            anchor="w", pady=(10, 0))
-        self._ia_habilitar()
-
-    def _ia_habilitar(self):
-        estado = "normal" if self.v_llm.get() else "disabled"
-        for w in self.campos_ia:
-            w.configure(state="readonly" if (estado == "normal" and isinstance(w, ttk.Combobox)) else estado)
-
-    def _ia_probar(self):
-        self.lbl_ia.configure(text="Probando…", foreground="#888888")
-        llm = type(self.app.llm)({"llm": {"activo": True, "url": self.v_url.get().strip(), "modelo": self.v_llm_modelo.get().strip(),
-                           "timeout_s": 30}})
-
-        def probar():
-            try:
-                r = llm._chat("Responde solo con la palabra OK.", "ping")
-                msg, color = f"Conectado ✓  (respondió: {r[:30]})", "#2e9e4f"
-            except Exception as e:  # noqa: BLE001
-                msg, color = f"Sin conexión: {str(e)[:60]}", "#d13438"
-            self.app.en_ui(lambda: self.lbl_ia.configure(text=msg, foreground=color))
-
-        threading.Thread(target=probar, daemon=True).start()
-
     # ─────────── Historial ───────────
     def _tab_historial(self, f):
         f.columnconfigure(0, weight=1)
@@ -661,7 +595,7 @@ class VentanaAjustes:
             messagebox.showerror("YOW", "Todos los atajos necesitan una combinación.", parent=self.win)
             return
         base = set(a["mantener_para_dictar"].split("+"))
-        for clave, nombre in [("manos_libres", "Manos libres"), ("modo_comando", "Modo comando")]:
+        for clave, nombre in [("manos_libres", "Manos libres")]:
             extra = set(a[clave].split("+"))
             if not (base < extra):
                 messagebox.showerror(
@@ -681,8 +615,6 @@ class VentanaAjustes:
                               beam_size=int(self.v_beam.get()), vad=self.v_vad.get())
         cfg["formato"].update(quitar_muletillas=self.v_muletillas.get(), comandos_de_voz=self.v_comandos.get(),
                               espacio_final=self.v_espacio.get())
-        cfg["llm"].update(activo=self.v_llm.get(), url=self.v_url.get().strip(),
-                          modelo=self.v_llm_modelo.get().strip(), estilo=_valor(ESTILOS, self.v_estilo.get()))
 
         try:
             CONFIG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")

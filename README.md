@@ -19,7 +19,6 @@ Mantén **`Ctrl + Win`**, habla y suelta: YOW transcribe tu voz con [Whisper](ht
 - **Whisper `large-v3-turbo` en GPU NVIDIA** (~2 s para 9 s de audio en una GTX 1650), o un modelo más pequeño en CPU si no tienes GPU.
 - **Limpieza automática:** quita muletillas ("eh", "mmm") y palabras repetidas, y entiende comandos de voz como "punto y aparte" o "nueva línea".
 - **Diccionario y snippets:** escribe bien tus nombres propios y expande atajos ("mi firma" → tu firma completa).
-- **LLM local opcional** (Ollama / LM Studio): limpieza más inteligente ("a las 3, no, a las 4" → "a las 4"), listas, y **modo comando** (`Ctrl+Win+Alt`) para reescribir con la voz el texto seleccionado.
 - **Pegar la última transcripción** con `Shift+Alt+Z`, e **historial local** en SQLite.
 - **Barra flotante** con el nivel del micrófono, sonidos, icono en la bandeja e inicio con Windows.
 - **Importa tu diccionario de Wispr Flow** si lo tienes instalado.
@@ -45,21 +44,9 @@ Haz **clic en el icono de YOW en la bandeja** (o vuelve a abrir YOW desde el men
 | **General** | Atajos (pulsa *Cambiar* y presiona la combinación), micrófono, sonidos, inicio con Windows |
 | **Dictado** | Idioma, GPU o CPU, modelo de Whisper, precisión, filtro de silencios y formato del texto |
 | **Diccionario** | Vocabulario y snippets; importar desde Wispr Flow |
-| **IA local** | Activar Ollama / LM Studio, probar la conexión y elegir el estilo |
 | **Historial** | Buscar y copiar todo lo que has dictado |
 
 Los cambios se aplican al guardar. Solo cambiar de modelo o de dispositivo reinicia YOW (te lo pregunta). Los ajustes se guardan en `%LOCALAPPDATA%\YOW\config.json`.
-
-### LLM local (opcional)
-
-Funciona con cualquier servidor compatible con la API de OpenAI:
-
-```powershell
-winget install Ollama.Ollama
-ollama pull qwen2.5:7b-instruct
-```
-
-Luego, en *Ajustes → IA local*, activa el interruptor y pulsa *Probar conexión*. Para LM Studio, usa el servidor `http://localhost:1234/v1`. Con 4 GB de VRAM, un modelo de 3B–7B cuantizado convive bien con Whisper.
 
 ## Diccionario
 
