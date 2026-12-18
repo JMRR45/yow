@@ -26,13 +26,15 @@ Mantén **`Ctrl + Win`**, habla y suelta: YOW transcribe tu voz con [Whisper](ht
 
 ## Instalación
 
-1. Descarga **`YOW-Setup-x.y.z.exe`** desde [Releases](https://github.com/JMRR45/yow/releases/latest) y ejecútalo (no necesita permisos de administrador).
-2. El instalador prepara todo en una ventana: Python 3.12 (si no lo tienes, te ofrece instalarlo con winget), las dependencias, las librerías CUDA si hay GPU NVIDIA y el modelo de Whisper (~1,6 GB en GPU, ~0,5 GB en CPU). La primera vez puede tardar varios minutos.
+1. Descarga **`YOW-Setup-x.y.z.exe`** (~530 MB) desde [Releases](https://github.com/JMRR45/yow/releases/latest) y ejecútalo. No necesita permisos de administrador.
+2. El instalador trae YOW ya compilado, con las librerías CUDA incluidas: no instala Python ni ejecuta scripts. Durante la instalación descarga el modelo de Whisper con barra de progreso y verificación SHA-256: el de GPU (1,6 GB) si detecta una tarjeta NVIDIA, o el de CPU (480 MB) si no.
 3. Abre **YOW** desde el menú Inicio. Cuando la barra inferior diga *Listo*, mantén `Ctrl+Win` y habla.
 
-**Requisitos:** Windows 10/11 de 64 bits, micrófono, ~4 GB libres. GPU NVIDIA opcional, pero recomendada.
+**Requisitos:** Windows 10/11 de 64 bits, micrófono, ~3 GB libres. GPU NVIDIA opcional (con driver actualizado), pero recomendada.
 
-Si algo falla durante la instalación, usa **"Reparar YOW"** en el menú Inicio. Para desinstalar, ve a *Configuración → Aplicaciones*; te preguntará si también quieres borrar tus datos.
+> Windows SmartScreen puede avisar porque el instalador no está firmado: *Más información → Ejecutar de todas formas*.
+
+Para desinstalar, ve a *Configuración → Aplicaciones → YOW*. Te preguntará si también quieres borrar tus datos.
 
 ## Configuración
 
@@ -89,14 +91,25 @@ Otros comandos:
 - `.venv\Scripts\python.exe yow.py --probar audio.wav`: transcribe un archivo, sin atajos ni pegado.
 - `.venv\Scripts\python.exe yow.py --historial 30`: muestra tus últimas transcripciones.
 - `.venv\Scripts\python.exe assets\crear_icono.py`: regenera el icono.
-- `powershell -File instalador\compilar.ps1`: genera `dist\YOW-Setup-x.y.z.exe` (requiere [Inno Setup 6](https://jrsoftware.org/isinfo.php)).
+
+### Compilar el instalador
+
+```powershell
+.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+winget install JRSoftware.InnoSetup
+powershell -ExecutionPolicy Bypass -File instalador\compilar.ps1   # → dist\YOW-Setup-x.y.z.exe
+```
+
+`compilar.ps1` congela la app con PyInstaller (`build\dist\YOW\YOW.exe`). Solo incluye las 3 DLLs de CUDA que CTranslate2 carga de verdad (`cublas64_12`, `cublasLt64_12`, `cudnn64_9`) y luego empaqueta todo con Inno Setup.
 
 | Archivo | Para qué |
 |---|---|
 | `yow.py` | La app: atajos, grabación, Whisper, formato, LLM, pegado, barra y bandeja |
-| `rutas.py` | Modo portable (junto al código) o instalado (`%LOCALAPPDATA%\YOW`) |
+| `rutas.py` | Modo portable (junto al programa) o instalado (`%LOCALAPPDATA%\YOW`) |
 | `importar_wispr.py` | Importa el diccionario de Wispr Flow (solo lectura) |
-| `instalador/` | Script de Inno Setup, configuración de dependencias y compilación |
+| `instalador/yow.spec` | Compilación con PyInstaller |
+| `instalador/yow.iss` | Instalador de Inno Setup (descarga del modelo, accesos directos, desinstalador) |
+| `instalador/configurar.ps1` | Prepara el entorno de desarrollo (venv, dependencias, CUDA, modelo) |
 
 ## Limitaciones
 

@@ -1,0 +1,16 @@
+VSVersionInfo(
+  ffi=FixedFileInfo(filevers=(1, 1, 0, 0), prodvers=(1, 1, 0, 0), mask=0x3f, flags=0x0, OS=0x40004,
+                    fileType=0x1, subtype=0x0, date=(0, 0)),
+  kids=[
+    StringFileInfo([StringTable('040a04b0', [
+      StringStruct('CompanyName', 'JMRR45'),
+      StringStruct('FileDescription', 'YOW - Your Own Whisper'),
+      StringStruct('FileVersion', '1.1.0'),
+      StringStruct('InternalName', 'YOW'),
+      StringStruct('LegalCopyright', 'MIT License'),
+      StringStruct('OriginalFilename', 'YOW.exe'),
+      StringStruct('ProductName', 'YOW'),
+      StringStruct('ProductVersion', '1.1.0')])]),
+    VarFileInfo([VarStruct('Translation', [0x040a, 1200])])
+  ]
+)

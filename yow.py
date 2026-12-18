@@ -26,9 +26,10 @@ from pathlib import Path
 
 import numpy as np
 
-from rutas import CONFIG_DEFECTO, CONFIG_PATH, DATOS, DB_PATH, DICC_PATH, ICONO_PNG, LOG_PATH, MODELOS, RAIZ, preparar
+from rutas import (CONFIG_DEFECTO, CONFIG_PATH, CUDA_DIR, DB_PATH, DICC_PATH, ICONO_PNG, LOG_PATH, MODELOS, RAIZ,
+                   preparar)
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 preparar()
 
 _handlers = [logging.FileHandler(LOG_PATH, encoding="utf-8")]
@@ -193,16 +194,19 @@ class Grabadora:
 # ─────────────────────────── transcripción ───────────────────────────
 
 def _registrar_dlls_cuda():
-    """Las ruedas nvidia-cublas/cudnn dejan sus DLL en site-packages/nvidia/*/bin."""
+    """Versión compilada: DLLs en <programa>/_internal/cuda.
+    Desde código: las ruedas nvidia-cublas/cudnn las dejan en site-packages/nvidia/*/bin."""
+    carpetas = [CUDA_DIR] if CUDA_DIR.is_dir() else []
     for sp in sys.path:
         raiz = Path(sp) / "nvidia"
         if raiz.is_dir():
-            for bin_dir in raiz.glob("*/bin"):
-                try:
-                    os.add_dll_directory(str(bin_dir))
-                    os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
-                except OSError:
-                    pass
+            carpetas += list(raiz.glob("*/bin"))
+    for bin_dir in carpetas:
+        try:
+            os.add_dll_directory(str(bin_dir))
+            os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+        except OSError:
+            pass
 
 
 ALUCINACIONES = [
@@ -678,6 +682,7 @@ class Barra:
         self.app = app
         self.tk = tk
         self.root = tk.Tk()
+        self.root.title("YOW")
         self.root.overrideredirect(True)
         self.root.attributes("-topmost", True)
         self.root.attributes("-transparentcolor", self.TRANSP)
@@ -838,6 +843,7 @@ def probar_archivo(ruta: str):
     print("crudo :", crudo)
     final, _ = aplicar_diccionario(formato_basico(crudo, cfg), cargar_diccionario())
     print("final :", final)
+    log.info("probar: dispositivo=%s tiempo=%.2fs final=%r", t.dispositivo, time.time() - t0, final)
 
 
 def main():
@@ -853,6 +859,11 @@ def main():
         return
     if args[:1] == ["--version"]:
         print(VERSION)
+        return
+    if args[:1] == ["--importar-wispr"]:
+        import importar_wispr
+
+        importar_wispr.main()
         return
     if not instancia_unica():
         print("YOW ya está abierto.")
