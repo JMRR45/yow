@@ -1,0 +1,8 @@
+{
+  "entradas": [
+    { "frase": "YOW", "reemplazo": null },
+    { "frase": "GitHub", "reemplazo": null },
+    { "frase": "btw", "reemplazo": "by the way" },
+    { "frase": "mi firma", "reemplazo": "Saludos,\nTu Nombre" }
+  ]
+}

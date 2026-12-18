@@ -1,0 +1,37 @@
+{
+  "atajos": {
+    "mantener_para_dictar": "ctrl+win",
+    "manos_libres": "ctrl+win+space",
+    "modo_comando": "ctrl+win+alt",
+    "pegar_ultimo": "shift+alt+z",
+    "cancelar": "esc"
+  },
+  "whisper": {
+    "modelo": "large-v3-turbo",
+    "modelo_cpu": "small",
+    "dispositivo": "auto",
+    "idioma": "es",
+    "beam_size": 5,
+    "vad": true
+  },
+  "formato": {
+    "quitar_muletillas": true,
+    "comandos_de_voz": true,
+    "espacio_final": true
+  },
+  "llm": {
+    "activo": false,
+    "url": "http://localhost:11434/v1",
+    "modelo": "qwen2.5:7b-instruct",
+    "estilo": "formal",
+    "timeout_s": 20
+  },
+  "audio": {
+    "sonidos": true,
+    "duracion_minima_s": 0.35,
+    "dispositivo_mic": null
+  },
+  "pegado": {
+    "restaurar_portapapeles": true
+  }
+}

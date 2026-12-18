@@ -1,0 +1,12 @@
+# entorno y compilados
+.venv/
+__pycache__/
+dist/
+
+# datos personales del modo portable (nunca al repo)
+datos/
+config.json
+diccionario.json
+portable
+
+assets/vista_previa.png

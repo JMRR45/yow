@@ -1,0 +1,7 @@
+faster-whisper>=1.1
+sounddevice>=0.4.7
+numpy
+keyboard>=0.13.5
+pyperclip>=1.9
+pystray>=0.19
+pillow
