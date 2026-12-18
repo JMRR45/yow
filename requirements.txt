@@ -5,3 +5,5 @@ keyboard>=0.13.5
 pyperclip>=1.9
 pystray>=0.19
 pillow
+sv-ttk>=2.6
+darkdetect

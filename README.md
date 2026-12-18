@@ -36,21 +36,19 @@ Mantén **`Ctrl + Win`**, habla y suelta: YOW transcribe tu voz con [Whisper](ht
 
 Para desinstalar, ve a *Configuración → Aplicaciones → YOW*. Te preguntará si también quieres borrar tus datos.
 
-## Configuración
+## Ajustes
 
-Desde el icono de la bandeja → *Editar configuración* (`%LOCALAPPDATA%\YOW\config.json`):
+Haz **clic en el icono de YOW en la bandeja** (o vuelve a abrir YOW desde el menú Inicio) para abrir la ventana de ajustes:
 
-| Clave | Qué hace |
+| Pestaña | Qué puedes cambiar |
 |---|---|
-| `atajos.*` | Combinaciones con `+`: `ctrl`, `alt`, `shift`, `win`, `space`, letras… |
-| `whisper.idioma` | `"es"`, `"en"`… o `"auto"` |
-| `whisper.dispositivo` | `"auto"`, `"cuda"` o `"cpu"` |
-| `whisper.modelo` / `modelo_cpu` | `large-v3-turbo`, `medium`, `small`, `base`… |
-| `formato.*` | Quitar muletillas, comandos de voz, espacio al final |
-| `llm.*` | Limpieza con IA y modo comando (ver abajo) |
-| `audio.sonidos`, `audio.dispositivo_mic` | Sonidos y micrófono a usar |
+| **General** | Atajos (pulsa *Cambiar* y presiona la combinación), micrófono, sonidos, inicio con Windows |
+| **Dictado** | Idioma, GPU o CPU, modelo de Whisper, precisión, filtro de silencios y formato del texto |
+| **Diccionario** | Vocabulario y snippets; importar desde Wispr Flow |
+| **IA local** | Activar Ollama / LM Studio, probar la conexión y elegir el estilo |
+| **Historial** | Buscar y copiar todo lo que has dictado |
 
-Después de editar, usa *Recargar* en la bandeja. Los atajos y el modelo necesitan reiniciar YOW.
+Los cambios se aplican al guardar. Solo cambiar de modelo o de dispositivo reinicia YOW (te lo pregunta). Los ajustes se guardan en `%LOCALAPPDATA%\YOW\config.json`.
 
 ### LLM local (opcional)
 
@@ -61,21 +59,14 @@ winget install Ollama.Ollama
 ollama pull qwen2.5:7b-instruct
 ```
 
-En `config.json`, pon `"llm": { "activo": true, "url": "http://localhost:11434/v1", "modelo": "qwen2.5:7b-instruct" }`. Para LM Studio, usa `http://localhost:1234/v1`. Con 4 GB de VRAM, un modelo de 3B–7B cuantizado convive bien con Whisper.
+Luego, en *Ajustes → IA local*, activa el interruptor y pulsa *Probar conexión*. Para LM Studio, usa el servidor `http://localhost:1234/v1`. Con 4 GB de VRAM, un modelo de 3B–7B cuantizado convive bien con Whisper.
 
 ## Diccionario
 
-En la bandeja → *Editar diccionario* (`%LOCALAPPDATA%\YOW\diccionario.json`):
+En *Ajustes → Diccionario* (o *Diccionario* en el menú de la bandeja):
 
-```json
-{ "entradas": [
-  { "frase": "GitHub", "reemplazo": null },
-  { "frase": "mi firma", "reemplazo": "Saludos,\nTu Nombre" }
-] }
-```
-
-- **Sin `reemplazo`:** vocabulario. Whisper lo recibe como pista y YOW fuerza esa forma de escribirlo.
-- **Con `reemplazo`:** snippet. La frase dicha se sustituye por el texto.
+- **Sin reemplazo:** vocabulario, por ejemplo "GitHub". Whisper lo recibe como pista y YOW fuerza esa forma de escribirlo.
+- **Con reemplazo:** snippet, por ejemplo "mi firma" → "Saludos, Tu Nombre". La frase dicha se sustituye por el texto.
 
 ## Desarrollo
 
@@ -105,6 +96,7 @@ powershell -ExecutionPolicy Bypass -File instalador\compilar.ps1   # → dist\YO
 | Archivo | Para qué |
 |---|---|
 | `yow.py` | La app: atajos, grabación, Whisper, formato, LLM, pegado, barra y bandeja |
+| `ajustes.py` | Ventana de ajustes (tkinter + tema Sun Valley) |
 | `rutas.py` | Modo portable (junto al programa) o instalado (`%LOCALAPPDATA%\YOW`) |
 | `importar_wispr.py` | Importa el diccionario de Wispr Flow (solo lectura) |
 | `instalador/yow.spec` | Compilación con PyInstaller |

@@ -17,11 +17,13 @@ if (-not $iscc) { throw "No encuentro Inno Setup 6. Instálalo con: winget insta
 $env:YOW_VERSION = (& $py (Join-Path $raiz "yow.py") --version).Trim()
 Write-Host "YOW $env:YOW_VERSION" -ForegroundColor Magenta
 
-Write-Host "==> PyInstaller" -ForegroundColor Cyan
-& $py -m PyInstaller --noconfirm --log-level WARN --distpath build\dist --workpath build\work instalador\yow.spec
+# cada versión en su carpeta: así un YOW.exe de prueba abierto no bloquea la compilación
+$dist = "build\dist-$env:YOW_VERSION"
+Write-Host "==> PyInstaller → $dist" -ForegroundColor Cyan
+& $py -m PyInstaller --noconfirm --log-level WARN --distpath $dist --workpath build\work instalador\yow.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller falló" }
 
 Write-Host "==> Inno Setup" -ForegroundColor Cyan
-& $iscc /Q (Join-Path $PSScriptRoot "yow.iss")
+& $iscc /Q "/DDistDir=$(Join-Path $raiz "$dist\YOW")" (Join-Path $PSScriptRoot "yow.iss")
 if ($LASTEXITCODE -ne 0) { throw "ISCC falló" }
 Get-Item (Join-Path $raiz "dist\YOW-Setup-$env:YOW_VERSION.exe")

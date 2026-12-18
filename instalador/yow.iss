@@ -6,6 +6,9 @@
   #define AppVer "1.1.0"
 #endif
 #define AppUrl "https://github.com/JMRR45/yow"
+#ifndef DistDir
+  #define DistDir "..\build\dist\YOW"
+#endif
 
 ; Modelos (revisiones fijas de Hugging Face + SHA-256 de model.bin)
 #define HfGpu "https://huggingface.co/dropbox-dash/faster-whisper-large-v3-turbo/resolve/0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf/"
@@ -83,7 +86,7 @@ Type: files; Name: "{app}\diccionario.ejemplo.json"
 Type: filesandordirs; Name: "{app}\_internal"
 
 [Files]
-Source: "..\build\dist\YOW\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "portable,datos\*,config.json,diccionario.json"
+Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs; Excludes: "portable,datos\*,config.json,diccionario.json"
 Source: "..\README.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE"; DestDir: "{app}"; Flags: ignoreversion
 

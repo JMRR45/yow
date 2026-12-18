@@ -10,15 +10,27 @@ from rutas import DICC_PATH as DESTINO, preparar
 ORIGEN = Path(os.environ["APPDATA"]) / "Wispr Flow" / "flow.sqlite"
 
 
+def hay_wispr() -> bool:
+    return ORIGEN.exists()
+
+
+def leer_wispr() -> list[tuple[str, str | None]]:
+    """Filas (frase, reemplazo) del diccionario de Wispr Flow, en solo lectura."""
+    db = sqlite3.connect(f"file:{ORIGEN}?mode=ro", uri=True)
+    try:
+        cols = [r[1] for r in db.execute("PRAGMA table_info(Dictionary)")]
+        filtro = " WHERE isDeleted = 0" if "isDeleted" in cols else ""
+        return db.execute(f"SELECT phrase, replacement FROM Dictionary{filtro}").fetchall()
+    finally:
+        db.close()
+
+
 def main():
     preparar()
     if not ORIGEN.exists():
         print(f"No encontré la base de Wispr Flow en {ORIGEN}")
         return
-    db = sqlite3.connect(f"file:{ORIGEN}?mode=ro", uri=True)
-    cols = [r[1] for r in db.execute("PRAGMA table_info(Dictionary)")]
-    filtro = " WHERE isDeleted = 0" if "isDeleted" in cols else ""
-    filas = db.execute(f"SELECT phrase, replacement FROM Dictionary{filtro}").fetchall()
+    filas = leer_wispr()
 
     actual = {"entradas": []}
     if DESTINO.exists():
